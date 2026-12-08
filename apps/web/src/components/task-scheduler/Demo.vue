@@ -4,6 +4,10 @@ import Left from './Left.vue'
 import Right from './Right.vue'
 import { useDeferRegister } from './useDeferRegister'
 
+const emit = defineEmits({
+  'performance-recording-request': null,
+})
+
 const showMain = ref(true)
 
 const { isReady: readyA, restart: restartA } = useDeferRegister({
@@ -31,6 +35,7 @@ function toggleMain() {
   restartA()
   restartB()
   showMain.value = true
+  emit('performance-recording-request')
 }
 </script>
 
@@ -125,13 +130,13 @@ function toggleMain() {
 }
 
 .main-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 20px;
   height: 620px;
 }
 
 .main-body > * {
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -154,7 +159,7 @@ function toggleMain() {
   }
 
   .main-body {
-    grid-template-columns: 1fr;
+    flex-direction: column;
     height: 1280px;
   }
 }

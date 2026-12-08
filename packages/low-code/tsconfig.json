@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "paths": {
+      "@white55/config": ["../../packages/config/src/index.ts"],
+      "@white55/types": ["../../packages/types/src/index.ts"],
+      "@white55/shared": ["../../packages/shared/src/index.ts"],
+      "@white55/ui": ["../../packages/ui/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"],
+  "exclude": ["node_modules/**"]
+}

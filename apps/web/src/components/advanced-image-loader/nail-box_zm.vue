@@ -44,7 +44,9 @@ const LOADING = 'loading'
 const DONE = 'done'
 const FAILURE = 'failure'
 
+// loading：等待加载/解码；done：目标节点已绘制；failure：主路径与降级路径均不可用。
 type LoadStatus = typeof LOADING | typeof DONE | typeof FAILURE
+// 归一化裁剪框依次为 [左, 上, 右, 下]，每一项均按原图尺寸的 0~1 比例表达。
 type CropBox = [number, number, number, number]
 
 interface ImageModel {
@@ -65,6 +67,7 @@ interface NailBoxImage {
 interface ImageSize {
   width: number
   height: number
+  /** true 表示按裁剪区域原始比例计算展示尺寸，而不是使用固定缩略图尺寸。 */
   origin?: boolean
 }
 
@@ -105,6 +108,7 @@ function updateCanvasStyle() {
   const height = model.value.oriHeight * (box[3] - box[1])
 
   if (imgSize.value.origin) {
+    // 原图模式按裁剪区域等比缩放，避免固定容器比例拉伸裁剪结果。
     const ratio = Math.max(width / imgSize.value.width, height / imgSize.value.height)
     const cvsWidth = width / ratio
     const cvsHeight = height / ratio
@@ -116,10 +120,12 @@ function updateCanvasStyle() {
 }
 
 function drawImage() {
+  // props 变化时先取消上一条异步链，防止旧图片晚到后覆盖新图片。
   abortImageLoad()
   status.value = LOADING
 
   if (type.value === IMAGE_TYPE_OFFICIAL) {
+    // 官方图片无需 Canvas 裁剪；缩略图失败后再尝试原图，兼顾首屏速度和可用性。
     const imgWrapperGetter = () => imageElementWrapper.value as HTMLElement
     if (!imgSrc.value) {
       status.value = FAILURE
@@ -147,6 +153,7 @@ function drawImage() {
     return
   }
 
+  // 非官方图片通过归一化 box 从合图中裁剪，交给共享加载器统一处理并发和缓存。
   const { path, box, oriWidth, oriHeight } = model.value
   if (!path) {
     status.value = FAILURE
@@ -174,6 +181,7 @@ function drawImage() {
 watch(
   () => props.image,
   (value, oldValue) => {
+    // 与当前渲染路径相关的 URL 未变化时跳过重绘，避免无关字段更新触发重复解码。
     if (
       value.type === oldValue.type &&
       value.type === IMAGE_TYPE_OFFICIAL &&

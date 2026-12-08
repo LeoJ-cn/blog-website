@@ -6,6 +6,7 @@ import {
   renderPerformanceReport,
   type PerformanceProbeResult,
 } from '../components/test-ua/test-ua'
+import { isPlaygroundContentTabVisible } from '../data/playground-content-tabs'
 import { projects } from '../data/projects'
 
 const project = projects.find((item) => item.slug === 'device-performance-probe')!
@@ -44,7 +45,7 @@ onMounted(runProbe)
 
 <template>
   <article class="playground-content device-probe" data-page="device-performance-probe">
-    <p class="eyebrow">BROWSER</p>
+    <p class="eyebrow">PERFORMANCE</p>
     <h2>{{ project.title }}</h2>
     <p class="playground-description">{{ project.description }}</p>
     <div class="project-meta">
@@ -93,6 +94,7 @@ onMounted(runProbe)
         实现原理
       </button>
       <button
+        v-if="isPlaygroundContentTabVisible('source')"
         type="button"
         :class="{ 'is-active': activeTab === 'source' }"
         @click="activeTab = 'source'"
@@ -100,6 +102,7 @@ onMounted(runProbe)
         源码
       </button>
       <button
+        v-if="isPlaygroundContentTabVisible('compatibility')"
         type="button"
         :class="{ 'is-active': activeTab === 'compatibility' }"
         @click="activeTab = 'compatibility'"

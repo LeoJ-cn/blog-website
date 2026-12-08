@@ -30,7 +30,7 @@ test('Browser 内部切换保留动画，进入 Performance 时清除动画', as
   await page.getByRole('button', { name: '增加动画' }).click()
   await expect(page.getByTestId('managed-moving-box')).toHaveCount(1)
 
-  await page.getByRole('button', { name: '原生Image模式' }).click()
+  await page.getByRole('button', { name: 'Image模式' }).click()
   await expect(page.getByTestId('managed-moving-box')).toHaveCount(1)
 
   await page.getByRole('button', { name: '取消所有动画' }).click()
@@ -42,4 +42,26 @@ test('Browser 内部切换保留动画，进入 Performance 时清除动画', as
   await page.getByRole('link', { name: /Performance/ }).click()
   await expect(page).toHaveURL(/#\/playground\/performance$/)
   await expect(page.getByTestId('managed-moving-box')).toHaveCount(0)
+})
+
+test('性能面板输出 V2 帧指标并能施加目标帧压力', async ({ page }) => {
+  await page.goto('/#/playground/browser/advanced-image-loader')
+
+  await expect(page.getByTestId('performance-fps')).toHaveText(/^\d+$/)
+  await expect(page.getByTestId('performance-p95')).toHaveText(/^\d+(\.\d)?ms\s*$/)
+  await expect(page.getByTestId('performance-target-rate')).toHaveText(/^\d+%\s*$/)
+  await expect(page.getByTestId('performance-missed-frames')).toHaveText(/^\d+\s*$/)
+
+  await page.getByRole('button', { name: '增加动画' }).click()
+  await page.getByRole('switch', { name: '帧内负载 关闭' }).click()
+  await page.getByRole('button', { name: '20ms' }).click()
+
+  await expect
+    .poll(async () => Number.parseFloat((await page.getByTestId('performance-p95').innerText()) || '0'))
+    .toBeGreaterThan(16)
+
+  const loafMetric = page.getByTestId('performance-loaf')
+  if ((await loafMetric.count()) > 0) {
+    await expect(loafMetric).toHaveText(/^\d+ \/ \d+(\.\d)?ms\s*$/)
+  }
 })

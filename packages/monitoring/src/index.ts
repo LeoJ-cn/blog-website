@@ -26,5 +26,20 @@ export function startMonitoring(options: MonitoringOptions = {}) {
 }
 
 export { collectAndReport, collectPerformanceMetrics } from './performance/collector'
+export { createFramePerformanceMonitor } from './performance/frame-monitor'
+export { createBrowserFrameMonitorRuntime } from './performance/frame-monitor.runtime'
 export { ConsoleReporter } from './reporter/console'
+export type {
+  FramePerformanceListener,
+  FramePerformanceMonitor,
+  FramePerformanceMonitorOptions,
+  FramePerformanceSnapshot,
+  FrameMonitorRuntime,
+  FrameMonitorStatus,
+  FrameSampleMetrics,
+  FrameTargetMetrics,
+  LongAnimationFrameMetrics,
+  LongAnimationFrameEntry,
+  LongAnimationFrameObserver,
+} from './performance/frame-monitor.types'
 export type { MonitoringOptions, MonitoringReporter, PerformanceMetric } from './types'

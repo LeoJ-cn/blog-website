@@ -40,10 +40,9 @@ jobs:
       #   run: pnpm typecheck
 
       - name: Build Vite production bundle
+        env:
+          VITE_TIANDITU_TOKEN: ${{ secrets.VITE_TIANDITU_TOKEN }}
         run: pnpm build:vite
-
-      - name: Verify Webpack production bundle
-        run: pnpm build:webpack
 
       - name: Deploy Vite bundle
         uses: JamesIves/github-pages-deploy-action@v4

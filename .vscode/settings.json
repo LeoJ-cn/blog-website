@@ -1,6 +1,7 @@
 {
   // TypeScript
-  "js/ts.tsdk.path": "apps/web/node_modules/typescript/lib",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
 
   // Vue 3 / Volar
   // 禁用 Vetur 能力，避免和 Vue - Official 冲突
@@ -14,7 +15,9 @@
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact", "vue"],
 
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
+    "source.fixAll.eslint": "explicit",
+    // CSS/SCSS 的格式规则（如注释前空行）由 Stylelint 管，Prettier 不处理这类空行
+    "source.fixAll.stylelint": "explicit"
   },
 
   // Prettier
@@ -52,10 +55,10 @@
 
   "files.exclude": {
     "**/.git": true,
-    "**/.DS_Store": true,
-    "**/dist": true,
-    "**/dist-vite": true,
-    "**/dist-webpack": true
+    "**/.DS_Store": true
+    // "**/dist": true,
+    // "**/dist-vite": true,
+    // "**/dist-webpack": true
   },
 
   "search.exclude": {

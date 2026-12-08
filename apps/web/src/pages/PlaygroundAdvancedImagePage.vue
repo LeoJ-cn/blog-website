@@ -1,37 +1,38 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
 import AdvancedImageLoaderDemo from '../components/advanced-image-loader/AdvancedImageLoaderDemo.vue'
 import NormalImageLoaderDemo from '../components/advanced-image-loader/NormalImageLoaderDemo.vue'
-import MovingBoxPerformancePanel from '../components/advanced-image-loader/MovingBoxPerformancePanel.vue'
-import { movingBoxManager } from '../components/advanced-image-loader/moving-box-manager'
 import CodeBlock from '../components/CodeBlock.vue'
+import PerformancePanel from '../components/performance/PerformancePanel.vue'
+import { isPlaygroundContentTabVisible } from '../data/playground-content-tabs'
 import { projects } from '../data/projects'
 
 const tabs = [
   { id: 'demo', label: 'Demo' },
   { id: 'principle', label: '实现原理' },
   { id: 'source', label: '源码' },
-  { id: 'metrics', label: '性能指标' },
+  // { id: 'metrics', label: '性能指标' },
   { id: 'compatibility', label: '兼容性' },
 ] as const
 
+// 性能指标内容暂未开放导航，状态协议仍保留该分支供后续启用。
+type ContentTabId = (typeof tabs)[number]['id'] | 'metrics'
+
 const project = projects.find((item) => item.slug === 'advanced-image-loader')!
 const renderMode = ref<'normal' | 'optimized'>('optimized')
-const activeTab = ref<(typeof tabs)[number]['id']>('demo')
+const activeTab = ref<ContentTabId>('demo')
 const activeSourceIndex = ref(0)
 const activeSource = computed(() => project.sources[activeSourceIndex.value])
+const performancePanel = ref<InstanceType<typeof PerformancePanel> | null>(null)
 
-onBeforeRouteLeave((to) => {
-  if (to.path === '/playground/performance') {
-    movingBoxManager.clear()
-  }
-})
+function startPerformanceRecording() {
+  performancePanel.value?.startRecording()
+}
 </script>
 
 <template>
   <article class="playground-content" data-page="advanced-image-loader">
-    <MovingBoxPerformancePanel />
+    <PerformancePanel ref="performancePanel" />
     <p class="eyebrow">BROWSER</p>
     <h2>{{ project.title }}</h2>
     <p class="playground-description">{{ project.description }}</p>
@@ -47,18 +48,13 @@ onBeforeRouteLeave((to) => {
           <span>INTERACTIVE DEMO</span>
         </div>
         <div class="demo-stage__actions" data-testid="animation-controls">
-          <div class="animation-actions" aria-label="动画控制">
-            <button type="button" @click="movingBoxManager.create()">增加动画</button>
-            <button type="button" @click="movingBoxManager.clear()">取消所有动画</button>
-          </div>
-          <span>|</span>
           <div class="loader-mode-switch" aria-label="渲染模式">
             <button
               type="button"
               :class="{ 'is-active': renderMode === 'normal' }"
               @click="renderMode = 'normal'"
             >
-              原生Image模式
+              Image模式
             </button>
             <button
               type="button"
@@ -70,22 +66,26 @@ onBeforeRouteLeave((to) => {
           </div>
         </div>
       </div>
-      <AdvancedImageLoaderDemo v-if="renderMode === 'optimized'" />
-      <NormalImageLoaderDemo v-else />
+      <AdvancedImageLoaderDemo
+        v-if="renderMode === 'optimized'"
+        @performance-recording-request="startPerformanceRecording"
+      />
+      <NormalImageLoaderDemo v-else @performance-recording-request="startPerformanceRecording" />
     </div>
 
     <nav class="content-tabs" aria-label="技术内容" role="tablist">
-      <button
-        v-for="tab in tabs"
-        :key="tab.id"
-        type="button"
-        :class="{ 'is-active': activeTab === tab.id }"
-        :aria-selected="activeTab === tab.id"
-        role="tab"
-        @click="activeTab = tab.id"
-      >
-        {{ tab.label }}
-      </button>
+      <template v-for="tab in tabs" :key="tab.id">
+        <button
+          v-if="isPlaygroundContentTabVisible(tab.id)"
+          type="button"
+          :class="{ 'is-active': activeTab === tab.id }"
+          :aria-selected="activeTab === tab.id"
+          role="tab"
+          @click="activeTab = tab.id"
+        >
+          {{ tab.label }}
+        </button>
+      </template>
     </nav>
 
     <section v-if="activeTab === 'source'" class="tab-panel tab-panel--source" role="tabpanel">
@@ -154,7 +154,6 @@ onBeforeRouteLeave((to) => {
   justify-content: flex-end;
 }
 
-.animation-actions,
 .loader-mode-switch {
   border: 1px solid #263453;
   border-radius: 5px;
@@ -162,7 +161,6 @@ onBeforeRouteLeave((to) => {
   overflow: hidden;
 }
 
-.animation-actions button,
 .loader-mode-switch button {
   background: transparent;
   border: 0;
@@ -173,14 +171,8 @@ onBeforeRouteLeave((to) => {
   padding: 6px 10px;
 }
 
-.animation-actions button + button,
 .loader-mode-switch button + button {
   border-left: 1px solid #263453;
-}
-
-.animation-actions button:hover {
-  background: #18243e;
-  color: #f4f7ff;
 }
 
 .loader-mode-switch button.is-active {

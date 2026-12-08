@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import NormalNailBox from './normal-nail-box.vue'
-import { movingBoxManager } from './moving-box-manager'
 // @ts-expect-error 该文件保留为可直接阅读的 JavaScript mock 源码。
 import { getiMockImgList } from './mock.js'
+
+const emit = defineEmits<{
+  'performance-recording-request': []
+}>()
 
 type CropBox = [number, number, number, number]
 
@@ -83,7 +86,7 @@ function addCacheTimestamp(image: NailBoxImage, timestamp: number): NailBoxImage
 function rerender() {
   cacheTimestamp.value = Date.now()
   renderVersion.value += 1
-  movingBoxManager.requestPerformanceRecording()
+  emit('performance-recording-request')
 }
 </script>
 
@@ -165,9 +168,15 @@ function rerender() {
 
 <style scoped lang="scss">
 .normal-image-demo {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  display: flex;
   min-height: 500px;
+}
+.normal-image-demo__controls {
+  flex: 0 0 230px;
+}
+.normal-image-demo__stage {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .normal-image-demo__controls {
@@ -187,9 +196,11 @@ function rerender() {
   background: #111a2e;
   border: 1px solid #263453;
   border-radius: 6px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   overflow: hidden;
+}
+.normal-image-demo__segmented button {
+  flex: 1 1 0;
 }
 
 .normal-image-demo__segmented button {
@@ -235,7 +246,8 @@ function rerender() {
 
 .normal-image-demo__summary {
   border-top: 1px solid #263453;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   margin: 24px 0 0;
   padding-top: 20px;
@@ -275,13 +287,16 @@ function rerender() {
 }
 
 .normal-image-demo__gallery {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px;
-  grid-template-columns: repeat(auto-fill, 138px);
   justify-content: center;
   max-height: 540px;
   overflow: auto;
   padding: 2px;
+}
+.normal-image-demo__gallery article {
+  flex: 0 0 138px;
 }
 
 .normal-image-demo__gallery article {
@@ -311,7 +326,11 @@ function rerender() {
 
 @media (max-width: 760px) {
   .normal-image-demo {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .normal-image-demo__controls {
+    flex-basis: auto;
   }
 
   .normal-image-demo__controls {
